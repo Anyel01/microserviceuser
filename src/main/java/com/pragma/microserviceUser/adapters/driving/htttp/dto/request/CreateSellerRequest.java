@@ -25,14 +25,14 @@ public class CreateSellerRequest {
 
     @NotBlank(message = "El celular es obligatorio.")
     @Pattern(regexp = "^\\+?[0-9]{1,13}$", message = "El celular debe ser válido, máximo 13 dígitos y puede contener '+'.")
-    private String cellular;
+    private String phone;
 
     @NotNull(message = "La fecha de nacimiento es obligatoria.")
     private LocalDate birthdate;
 
     @NotBlank(message = "El correo es obligatorio.")
     @Email(message = "El correo debe tener un formato válido.")
-    private String mail;
+    private String email;
 
     @NotBlank(message = "La contraseña es obligatoria.")
     private String password;
