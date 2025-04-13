@@ -1,5 +1,6 @@
 package com.pragma.microserviceUser.domain.api.usecase;
 
+import static com.pragma.microserviceUser.domain.util.SellerValidationConstants.*;
 import com.pragma.microserviceUser.adapters.driven.jpa.mysql.exception.InvalidDataException;
 import com.pragma.microserviceUser.domain.api.ISellerServicePort;
 import com.pragma.microserviceUser.domain.model.Seller;
@@ -19,38 +20,38 @@ public class SellerUseCase implements ISellerServicePort {
         this.passwordEncoder = passwordEncoder;
     }
 
-
     @Override
     public void createSeller(Seller seller) {
         validateSeller(seller);
         String encryptedPassword = passwordEncoder.encode(seller.getPassword());
         seller.setPassword(encryptedPassword);
-        seller.setRole("SELLER");
+        seller.setRole(ROLE_SELLER);
         sellerPersistencePort.saveSeller(seller);
     }
 
     private void validateSeller(Seller seller) {
         if (seller.getName() == null || seller.getLastName() == null || seller.getIdentityDocument() == null ||
                 seller.getPhone() == null || seller.getEmail() == null || seller.getPassword() == null || seller.getBirthdate() == null) {
-            throw new InvalidDataException("Todos los campos son obligatorios.");
+            throw new InvalidDataException("Todos los campos son obligatorios.");  // Asegúrate de que este mensaje coincida con la prueba
         }
 
-        if (!seller.getIdentityDocument().matches("\\d+")) {
-            throw new InvalidDataException("El documento de identidad debe ser numérico.");
+        if (!seller.getIdentityDocument().matches(IDENTITY_DOCUMENT_REGEX)) {
+            throw new InvalidDataException(ERROR_DOCUMENT_NUMERIC);
         }
 
-        if (!seller.getPhone().matches("^\\+?[0-9]{1,13}$")) {
-            throw new InvalidDataException("El celular debe tener un formato válido (hasta 13 caracteres, puede contener '+').");
+        if (!seller.getPhone().matches(PHONE_REGEX)) {
+            throw new InvalidDataException("El celular debe tener un formato válido (hasta 13 caracteres, puede contener '+').");  // Mensaje corregido aquí
         }
 
-        if (!seller.getEmail().matches("^[\\w-.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
-            throw new InvalidDataException("El correo tiene un formato inválido.");
+        if (!seller.getEmail().matches(EMAIL_REGEX)) {
+            throw new InvalidDataException(ERROR_EMAIL_FORMAT);
         }
 
         if (!isAdult(seller.getBirthdate())) {
-            throw new InvalidDataException("El vendedor debe ser mayor de edad.");
+            throw new InvalidDataException(ERROR_UNDERAGE);
         }
     }
+
 
     private boolean isAdult(LocalDate birthDate) {
         return Period.between(birthDate, LocalDate.now()).getYears() >= 18;
