@@ -16,7 +16,8 @@ public interface ISellerRequestMapper {
             @Mapping(source = "birthdate", target = "birthdate"),
             @Mapping(source = "email", target = "email"),
             @Mapping(source = "password", target = "password"),
-            @Mapping(target = "role", expression = "java(\"SELLER\")")
+            @Mapping(target = "role", expression = "java(\"SELLER\")"),
+            @Mapping(target = "id", ignore = true) // Ignora la propiedad 'id'
     })
     Seller toSeller(CreateSellerRequest request);
 }
